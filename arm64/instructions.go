@@ -443,8 +443,9 @@ func defineLine(line string) string {
 }
 
 // lineCommentStart returns the index of the "//" that starts a comment, or -1.
-// Like the assembler's lexer it ignores "//" inside quoted strings, raw strings,
-// character literals and /* */ block comments.
+// Like the assembler's lexer (cmd/asm scans strings, characters and comments, but not
+// raw strings) it ignores "//" inside quoted strings, character literals and /* */
+// block comments.
 func lineCommentStart(line string) int {
 	for i := 0; i < len(line); i++ {
 		switch c := line[i]; c {
@@ -453,12 +454,6 @@ func lineCommentStart(line string) int {
 				if line[i] == '\\' {
 					i++
 				}
-			}
-		case '`':
-			if j := strings.IndexByte(line[i+1:], '`'); j >= 0 {
-				i += j + 1
-			} else {
-				return -1
 			}
 		case '/':
 			if i+1 >= len(line) {

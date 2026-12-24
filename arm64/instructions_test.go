@@ -156,7 +156,8 @@ func TestDefineModeOpComments(t *testing.T) {
 func TestDefineLineKeepsSlashesInsideLiterals(t *testing.T) {
 	cases := map[string]string{
 		`    MOVQ $"a//b", R11 // note`:       `    MOVQ $"a//b", R11\`,
-		"    MOVQ $`a//b`, R11 // note":       "    MOVQ $`a//b`, R11\\",
+		"    MOVQ $`a, R11 // note":           "    MOVQ $`a, R11\\",
+		"    MOVQ `a//b`, R11":                "    MOVQ `a\\",
 		`    MOVQ $'/', R11 // note`:          `    MOVQ $'/', R11\`,
 		`    MOVQ $"say \"//\"", R11 // note`: `    MOVQ $"say \"//\"", R11\`,
 		`    MOVQ /* a // b */ R11, R12 // n`: `    MOVQ /* a // b */ R11, R12\`,
