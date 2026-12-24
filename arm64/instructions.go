@@ -436,10 +436,47 @@ func (arm64 *Arm64) write(s string) {
 // The comment is dropped instead, as writeWordOp already does for the WORD
 // instructions.
 func defineLine(line string) string {
-	if i := strings.Index(line, "//"); i >= 0 {
+	if i := lineCommentStart(line); i >= 0 {
 		line = strings.TrimRight(line[:i], " \t")
 	}
 	return line + "\\"
+}
+
+// lineCommentStart returns the index of the "//" that starts a comment, or -1.
+// Like the assembler's lexer it ignores "//" inside quoted strings, raw strings,
+// character literals and /* */ block comments.
+func lineCommentStart(line string) int {
+	for i := 0; i < len(line); i++ {
+		switch c := line[i]; c {
+		case '"', '\'':
+			for i++; i < len(line) && line[i] != c; i++ {
+				if line[i] == '\\' {
+					i++
+				}
+			}
+		case '`':
+			if j := strings.IndexByte(line[i+1:], '`'); j >= 0 {
+				i += j + 1
+			} else {
+				return -1
+			}
+		case '/':
+			if i+1 >= len(line) {
+				return -1
+			}
+			switch line[i+1] {
+			case '/':
+				return i
+			case '*':
+				j := strings.Index(line[i+2:], "*/")
+				if j < 0 {
+					return -1
+				}
+				i += j + 3
+			}
+		}
+	}
+	return -1
 }
 
 func (arm64 *Arm64) Comment(s string) {

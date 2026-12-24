@@ -152,3 +152,20 @@ func TestDefineModeOpComments(t *testing.T) {
 		t.Errorf("non-define output lost a comment: %q", got)
 	}
 }
+
+func TestDefineLineKeepsSlashesInsideLiterals(t *testing.T) {
+	cases := map[string]string{
+		`    MOVQ $"a//b", R11 // note`:       `    MOVQ $"a//b", R11\`,
+		"    MOVQ $`a//b`, R11 // note":       "    MOVQ $`a//b`, R11\\",
+		`    MOVQ $'/', R11 // note`:          `    MOVQ $'/', R11\`,
+		`    MOVQ $"say \"//\"", R11 // note`: `    MOVQ $"say \"//\"", R11\`,
+		`    MOVQ /* a // b */ R11, R12 // n`: `    MOVQ /* a // b */ R11, R12\`,
+		`    MOVQ R11, R12`:                   `    MOVQ R11, R12\`,
+		`    // whole line`:                   `\`,
+	}
+	for in, want := range cases {
+		if got := defineLine(in); got != want {
+			t.Errorf("defineLine(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
